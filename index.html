@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EKS Three-Tier App</title>
+  </head>
+  <body>
+    <h1>Three-Tier App Running on Amazon EKS</h1>
+    <p>Backend: Flask + Gunicorn | Registry: Amazon ECR | CI/CD: AWS CodeBuild</p>
+    <button onclick="checkDb()">Test Database Connection</button>
+    <pre id="result"></pre>
+    <script>
+      async function checkDb() {
+        const el = document.getElementById("result");
+        el.textContent = "Checking...";
+        try {
+          const res = await fetch("/db-check");
+          const data = await res.json();
+          el.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          el.textContent = String(err);
+        }
+      }
+    </script>
+  </body>
+</html>

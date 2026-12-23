@@ -1,0 +1,23 @@
+version: 0.2
+env:
+  variables:
+    AWS_DEFAULT_REGION: "us-east-1"
+    AWS_ACCOUNT_ID: "123456789012"
+    IMAGE_REPO_NAME: "my-three-tier-app"
+    EKS_CLUSTER_NAME: "my-eks-cluster"
+phases:
+  pre_build:
+    commands:
+      - ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com"
+      - IMAGE_TAG="${CODEBUILD_RESOLVED_SOURCE_VERSION:-latest}"
+      - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" | docker login --username AWS --password-stdin "$ECR_REGISTRY"
+  build:
+    commands:
+      - docker build -t "${ECR_REGISTRY}/${IMAGE_REPO_NAME}:${IMAGE_TAG}" .
+  post_build:
+    commands:
+      - docker push "${ECR_REGISTRY}/${IMAGE_REPO_NAME}:${IMAGE_TAG}"
+      - aws eks update-kubeconfig --region "$AWS_DEFAULT_REGION" --name "$EKS_CLUSTER_NAME"
+      - sed -i "s|_IMAGE_URI_|${ECR_REGISTRY}/${IMAGE_REPO_NAME}:${IMAGE_TAG}|g" k8s-deployment.yml
+      - kubectl apply -f k8s-deployment.yml
+      - kubectl rollout status deployment/app-deployment --timeout=180s
