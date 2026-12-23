@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: _IMAGE_URI_
+          image: 392852903508.dkr.ecr.ap-southeast-2.amazonaws.com/eks-three-tier-app
           ports:
             - containerPort: 5000
           envFrom:
