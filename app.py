@@ -2,7 +2,7 @@ import os
 from flask import Flask, jsonify, send_from_directory
 import psycopg2
 
-app = Flask(_name_, static_folder=".")
+app = Flask(__name__, static_folder=".")
 
 def get_db_connection():
     return psycopg2.connect(
