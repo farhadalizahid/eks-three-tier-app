@@ -1,47 +1,5 @@
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: app-deployment
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: app
-  template:
-    metadata:
-      labels:
-        app: app
-    spec:
-      containers:
-        - name: app
-          image: 392852903508.dkr.ecr.ap-southeast-2.amazonaws.com/eks-three-tier-app
-          ports:
-            - containerPort: 5000
-          envFrom:
-            - secretRef:
-                name: db-credentials
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: 5000
-            initialDelaySeconds: 5
-            periodSeconds: 10
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: 5000
-            initialDelaySeconds: 15
-            periodSeconds: 20
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: app-service
-spec:
-  type: LoadBalancer
-  selector:
-    app: app
-  ports:
-    - protocol: TCP
-      port: 80
-      targetPort: 5000
+echo "DB VPC:"; aws rds describe-db-instances --db-instance-identifier app-db --region ap-southeast-2 \
+  --query "DBInstances[0].DBSubnetGroup.VpcId" --output text
+
+echo "Cluster VPC:"; aws eks describe-cluster --name learning-cluster --region ap-southeast-2 \
+  --query "cluster.resourcesVpcConfig.vpcId" --output text
