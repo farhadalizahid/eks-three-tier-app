@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: _IMAGE_URI_
+          image: __IMAGE_URI__
           ports:
             - containerPort: 5000
           envFrom:
